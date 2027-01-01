@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 import random
+from secrets import token_hex
 import string
 
 from schemas.users import UserCreate
@@ -33,12 +34,15 @@ def user_authentication_headers(client: TestClient, email: str, password: str):
     return headers
 
 
+TEST_LOGIN_PASSWORD = token_hex(16)
+
+
 def authentication_token_from_email(client: TestClient, email: str, db: Session):
     """
     Return a valid token for the user with given email.
     If the user doesn't exist it is created first.
     """
-    password = "random-passW0rd"
+    password = TEST_LOGIN_PASSWORD
     user = get_user(username=email, db=db)
     if not user:
         user_in_create = UserCreate(username=email, email=email, password=password)
