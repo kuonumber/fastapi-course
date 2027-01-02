@@ -1,3 +1,5 @@
+from secrets import token_hex
+from unittest.mock import patch
 from typing import Any
 from typing import Generator
 
@@ -12,12 +14,15 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 #this is to include backend dir in sys.path so that we can import from db,main.py
 
-from db.base import Base
-from db.session import get_db
-from apis.base import api_router
-from sqlalchemy.orm import Session
-from core.config import settings        
-from tests.utils.users import authentication_token_from_email
+# Configure imports with synthetic credentials even if a developer has a local .env.
+with patch.dict(os.environ, {"SECRET_KEY": token_hex(32), "DATABASE_BACKEND": "sqlite"}):
+    from db.base import Base
+    from db.session import get_db
+    from apis.base import api_router
+    from sqlalchemy.orm import Session
+    from core.config import settings
+    from tests.utils.users import authentication_token_from_email
+
 
 def start_application():
     app = FastAPI()
